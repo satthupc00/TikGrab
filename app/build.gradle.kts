@@ -12,8 +12,8 @@ android {
         applicationId = "com.mondiro.tikgrab"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     // App làm cho vui: dùng một khoá ký cố định để sẵn trong repo (giống khoá debug),

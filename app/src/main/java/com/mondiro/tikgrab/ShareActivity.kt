@@ -13,11 +13,11 @@ class ShareActivity : Activity() {
             intent.getStringExtra(Intent.EXTRA_TEXT) ?: intent.getStringExtra(Intent.EXTRA_SUBJECT) else null
         val url = TikApi.extractUrl(text)
         if (url == null) {
-            Toast.makeText(this, "TikGrab: không thấy link TikTok", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "M TikGrab: không thấy link TikTok", Toast.LENGTH_SHORT).show()
         } else {
             runCatching { DownloadService.start(this, url, fromShare = true) }
-                .onSuccess { Toast.makeText(this, "TikGrab: đang tải video…", Toast.LENGTH_SHORT).show() }
-                .onFailure { Toast.makeText(this, "TikGrab: không bắt đầu tải được", Toast.LENGTH_SHORT).show() }
+                .onSuccess { Toast.makeText(this, "M TikGrab: đang tải video…", Toast.LENGTH_SHORT).show() }
+                .onFailure { Toast.makeText(this, "M TikGrab: không bắt đầu tải được", Toast.LENGTH_SHORT).show() }
         }
         finish()
         overridePendingTransition(0, 0)

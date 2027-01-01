@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Refresh
@@ -47,7 +46,7 @@ import com.mondiro.tikgrab.Prefs
 import com.mondiro.tikgrab.UpdateState
 
 @Composable
-fun SettingsSheet(vm: MainViewModel, onDismiss: () -> Unit, onWhatsNew: () -> Unit, onUpdate: () -> Unit) {
+fun SettingsSheet(vm: MainViewModel, onDismiss: () -> Unit, onUpdate: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -78,28 +77,25 @@ fun SettingsSheet(vm: MainViewModel, onDismiss: () -> Unit, onWhatsNew: () -> Un
             }
             Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("TikGrab v${BuildConfig.VERSION_NAME}", color = C.text, fontWeight = FontWeight.SemiBold)
+                    Text("M TikGrab v${BuildConfig.VERSION_NAME}", color = C.text, fontWeight = FontWeight.SemiBold)
                     Text(status, color = if (vm.update is UpdateState.Available) C.green else C.muted, fontSize = 12.sp)
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                WideButton("What's new", Modifier.weight(1f)) { onWhatsNew() }
-                WideButton(if (vm.update is UpdateState.Available) "Cập nhật ngay" else "Kiểm tra cập nhật",
-                    Modifier.weight(1f), update = true, onClick = onUpdate)
-            }
+            WideButton(if (vm.update is UpdateState.Available) "Cập nhật ngay" else "Kiểm tra cập nhật",
+                Modifier.fillMaxWidth(), onClick = onUpdate)
         }
     }
 }
 
 @Composable
-private fun WideButton(text: String, modifier: Modifier, update: Boolean = false, onClick: () -> Unit) {
+private fun WideButton(text: String, modifier: Modifier, onClick: () -> Unit) {
     PressScale(onClick) { m ->
         Row(
             modifier.then(m).height(44.dp).clip(RoundedCornerShape(10.dp)).background(C.chrome),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(if (update) Icons.Rounded.Refresh else Icons.Rounded.AutoAwesome, null, tint = C.text, modifier = Modifier.size(16.dp))
+            Icon(Icons.Rounded.Refresh, null, tint = C.text, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text(text, color = C.text, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
         }
@@ -152,44 +148,6 @@ private fun DialogFrame(title: String, onDismiss: () -> Unit, content: @Composab
 }
 
 @Composable
-fun WhatsNewDialog(vm: MainViewModel, onDismiss: () -> Unit, onUpdate: () -> Unit) {
-    val w = vm.whatsNew
-    DialogFrame("What's new", onDismiss) {
-        val date = w?.date?.split("-")?.takeIf { it.size == 3 }?.let { "${it[2]}/${it[1]}/${it[0]}" } ?: ""
-        Text("v${w?.version ?: BuildConfig.VERSION_NAME}" + if (date.isNotEmpty()) " · $date" else "",
-            color = C.muted, fontSize = 12.5.sp)
-        Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
-            if (w != null) {
-                Section("Mới", w.new); Section("Cải thiện", w.improved); Section("Sửa lỗi", w.fixed)
-            }
-        }
-        val u = vm.update
-        if (u is UpdateState.Available) {
-            Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Có bản mới v${u.release.version}", color = C.green, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                PressScale(onUpdate) { m ->
-                    Text("Cập nhật", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-                        modifier = m.clip(RoundedCornerShape(10.dp)).background(C.red).padding(horizontal = 14.dp, vertical = 8.dp))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Section(title: String, lines: List<String>) {
-    if (lines.isEmpty()) return
-    Text(title, color = C.red, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
-    lines.forEach {
-        Row(Modifier.padding(vertical = 3.dp)) {
-            Text("•", color = C.muted, modifier = Modifier.width(14.dp))
-            Text(it, color = C.text, fontSize = 13.5.sp)
-        }
-    }
-}
-
-@Composable
 fun UpdateDialog(vm: MainViewModel, onDismiss: () -> Unit) {
     val u = vm.update
     val rel = when (u) {
@@ -203,11 +161,6 @@ fun UpdateDialog(vm: MainViewModel, onDismiss: () -> Unit) {
     }
     DialogFrame("Có bản cập nhật", onDismiss) {
         Text("v${BuildConfig.VERSION_NAME} → v${rel.version}", color = C.green, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        val notes = rel.notes.lines().map { it.trim() }.filter { it.isNotEmpty() }
-            .map { it.removePrefix("###").removePrefix("##").removePrefix("-").removePrefix("*").trim() }
-        Column(Modifier.padding(top = 10.dp).heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
-            notes.forEach { Text(it, color = C.text, fontSize = 13.sp, modifier = Modifier.padding(vertical = 2.dp)) }
-        }
         Spacer(Modifier.height(14.dp))
         if (u is UpdateState.Downloading) {
             Text("Đang tải… ${(u.progress * 100).toInt()}%", color = C.muted, fontSize = 12.5.sp)

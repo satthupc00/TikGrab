@@ -71,7 +71,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentPaste
@@ -150,7 +149,6 @@ fun MainScreen(vm: MainViewModel) {
     val ctx = LocalContext.current
     val job by DownloadBus.job.collectAsStateWithLifecycle()
     var showSettings by rememberSaveable { mutableStateOf(false) }
-    var showWhatsNew by rememberSaveable { mutableStateOf(false) }
     var showUpdate by rememberSaveable { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<Uri?>(null) }
 
@@ -262,12 +260,9 @@ fun MainScreen(vm: MainViewModel) {
     }
 
     if (showSettings) SettingsSheet(vm, onDismiss = { showSettings = false },
-        onWhatsNew = { showWhatsNew = true },
         onUpdate = {
             if (vm.update is UpdateState.Available) showUpdate = true else vm.checkUpdate()
         })
-    if (showWhatsNew) WhatsNewDialog(vm, onDismiss = { showWhatsNew = false },
-        onUpdate = { showWhatsNew = false; showUpdate = true })
     if (showUpdate) UpdateDialog(vm, onDismiss = { showUpdate = false })
 }
 
@@ -299,7 +294,7 @@ private fun LazyGridScope.libraryItems(
                 Spacer(Modifier.height(10.dp))
                 Text(if (libraryEmpty) "Chưa có video nào" else "Không có file loại này",
                     color = C.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                Text("Dán link ở trên hoặc bấm Chia sẻ → TikGrab trong TikTok",
+                Text("Dán link ở trên hoặc bấm Chia sẻ → M TikGrab trong TikTok",
                     color = C.muted, fontSize = 12.5.sp, modifier = Modifier.padding(top = 4.dp))
             }
         }
@@ -501,7 +496,7 @@ private fun ShareTip() {
         Text(buildAnnotatedString {
             withStyle(SpanStyle(color = C.text, fontWeight = FontWeight.Bold)) { append("Nhanh hơn: ") }
             append("trong TikTok bấm ")
-            withStyle(SpanStyle(color = C.text, fontWeight = FontWeight.Bold)) { append("Chia sẻ → TikGrab") }
+            withStyle(SpanStyle(color = C.text, fontWeight = FontWeight.Bold)) { append("Chia sẻ → M TikGrab") }
             append(". Video tự tải ngầm, không cần mở app này.")
         }, color = C.muted, fontSize = 12.5.sp, lineHeight = 18.sp)
     }

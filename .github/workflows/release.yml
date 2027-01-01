@@ -55,19 +55,19 @@ jobs:
           name: TikGrab-v${{ steps.ver.outputs.version }}
           path: TikGrab-v*.apk
 
-      - name: Release notes from whatsnew.json
+      - name: Release notes from release-notes.json
         if: steps.ver.outputs.exists == 'false'
         run: |
           python3 - <<'PY'
           import json
-          w = json.load(open('app/src/main/assets/whatsnew.json', encoding='utf-8'))
+          w = json.load(open('release-notes.json', encoding='utf-8'))
           out = []
           for key, title in (('new', 'Mới'), ('improved', 'Cải thiện'), ('fixed', 'Sửa lỗi')):
               if w.get(key):
                   out.append(f'### {title}')
                   out += [f'- {x}' for x in w[key]]
                   out.append('')
-          out.append('Cài lần đầu: tải file .apk bên dưới về điện thoại và mở để cài. Các lần sau app tự báo khi có bản mới.')
+          out.append('Cài lần đầu: tải file .apk bên dưới về điện thoại và mở để cài. Các lần sau bấm Kiểm tra cập nhật trong Cài đặt của app.')
           open('notes.md', 'w', encoding='utf-8').write('\n'.join(out))
           PY
 
@@ -78,4 +78,4 @@ jobs:
         run: |
           V=${{ steps.ver.outputs.version }}
           gh release create "v$V" "TikGrab-v$V.apk" \
-            --title "TikGrab v$V" --notes-file notes.md --target "$GITHUB_SHA" --latest
+            --title "M TikGrab v$V" --notes-file notes.md --target "$GITHUB_SHA" --latest

@@ -16,7 +16,7 @@ import java.io.IOException
 object Updater {
     private const val API = "https://api.github.com/repos/satthupc00/tikgrab/releases/latest"
 
-    data class Release(val version: String, val apkUrl: String, val notes: String)
+    data class Release(val version: String, val apkUrl: String)
 
     suspend fun latest(): Release? = withContext(Dispatchers.IO) {
         val req = Request.Builder().url(API)
@@ -34,7 +34,7 @@ object Updater {
                 val a = assets.getJSONObject(i)
                 if (a.optString("name").endsWith(".apk", true)) { apk = a.optString("browser_download_url"); break }
             }
-            if (tag.isBlank() || apk == null) null else Release(tag, apk, j.optString("body"))
+            if (tag.isBlank() || apk == null) null else Release(tag, apk)
         }
     }
 

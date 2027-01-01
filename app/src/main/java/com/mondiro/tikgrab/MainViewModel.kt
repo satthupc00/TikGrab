@@ -11,7 +11,6 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 
 sealed interface UpdateState {
     data object Idle : UpdateState
@@ -22,7 +21,6 @@ sealed interface UpdateState {
     data class Failed(val message: String) : UpdateState
 }
 
-data class WhatsNew(val version: String, val date: String, val new: List<String>, val improved: List<String>, val fixed: List<String>)
 
 enum class Filter(val label: String) { ALL("Tất cả"), VIDEO("Video"), IMAGE("Ảnh"), AUDIO("Nhạc") }
 
@@ -52,7 +50,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch { DownloadBus.libraryVersion.collect { reload() } }
-        checkUpdate(silent = true)
     }
 
     fun reload() = viewModelScope.launch {
@@ -104,7 +101,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun changeAutoClip(v: Boolean) { prefs.autoClipboard = v; autoClip = v }
     fun changeVibrate(v: Boolean) { prefs.vibrate = v; vibrate = v }
 
-    fun checkUpdate(silent: Boolean = false) {
+    fun checkUpdate() {
         if (update is UpdateState.Checking || update is UpdateState.Downloading) return
         update = UpdateState.Checking
         viewModelScope.launch {
@@ -112,8 +109,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val rel = Updater.latest()
                 if (rel != null && Updater.isNewer(rel.version)) UpdateState.Available(rel) else UpdateState.Latest
             } catch (e: Exception) {
-                if (!silent) message = "Không kiểm tra được bản cập nhật"
-                if (silent) UpdateState.Idle else UpdateState.Failed("Không kiểm tra được")
+                message = "Không kiểm tra được bản cập nhật"
+                UpdateState.Failed("Không kiểm tra được")
             }
         }
     }
@@ -125,19 +122,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val f = Updater.download(ctx, rel) { p -> update = UpdateState.Downloading(rel, p) }
                 update = UpdateState.Available(rel)
-                if (!Updater.install(ctx, f)) message = "Hãy cho phép TikGrab cài ứng dụng, rồi bấm Cập nhật lại"
+                if (!Updater.install(ctx, f)) message = "Hãy cho phép M TikGrab cài ứng dụng, rồi bấm Cập nhật lại"
             } catch (e: Exception) {
                 update = UpdateState.Available(rel)
                 message = "Tải bản cập nhật thất bại, thử lại nhé"
             }
         }
-    }
-
-    val whatsNew: WhatsNew? by lazy {
-        runCatching {
-            val j = JSONObject(ctx.assets.open("whatsnew.json").bufferedReader().readText())
-            fun list(k: String) = j.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
-            WhatsNew(j.optString("version"), j.optString("date"), list("new"), list("improved"), list("fixed"))
-        }.getOrNull()
     }
 }

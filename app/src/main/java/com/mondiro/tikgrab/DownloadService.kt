@@ -199,7 +199,7 @@ class DownloadService : Service() {
             .addAction(0, "Chia sẻ", PendingIntent.getActivity(this, code + 1, share, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .build()
         nm.notify(code, n)
-        if (!quiet) toast("TikGrab: $title")
+        if (!quiet) toast("M TikGrab: $title")
     }
 
     private fun notifyError(url: String, msg: String, quiet: Boolean) {
@@ -212,7 +212,7 @@ class DownloadService : Service() {
             .setContentIntent(openAppIntent())
             .build()
         nm.notify(url.hashCode(), n)
-        if (!quiet) toast("TikGrab: $msg")
+        if (!quiet) toast("M TikGrab: $msg")
     }
 
     private fun toast(s: String) = main.post { Toast.makeText(applicationContext, s, Toast.LENGTH_SHORT).show() }
